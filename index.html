@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Todo Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #e5e7eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #1f2937;
+            --dark-surface: #374151;
+            --dark-text: #f9fafb;
+            --light-bg: #ffffff;
+            --light-surface: #f9fafb;
+            --light-text: #1f2937;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--light-bg), var(--secondary-color));
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, var(--dark-bg), #111827);
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--light-surface);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .dark-mode .header {
+            background: var(--dark-surface);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--primary-color);
+            border-radius: 25px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-success { background: var(--success-color); color: white; }
+        .btn-warning { background: var(--warning-color); color: white; }
+        .btn-danger { background: var(--danger-color); color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: var(--light-surface);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode .auth-container {
+            background: var(--dark-surface);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: var(--light-bg);
+            color: var(--light-text);
+        }
+
+        .dark-mode .form-control {
+            background: var(--dark-bg);
+            color: var(--dark-text);
+            border-color: #4b5563;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background: var(--light-surface);
+            padding: 30px;
+            border-radius: 16px;
+            height: fit-content;
+        }
+
+        .dark-mode .sidebar {
+            background: var(--dark-surface);
+        }
+
+        .main-content {
+            background: var(--light-surface);
+            padding: 30px;
+            border-radius: 16px;
+        }
+
+        .dark-mode .main-content {
+            background: var(--dark-surface);
+        }
+
+        .task-item {
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .dark-mode .task-item {
+            background: var(--dark-bg);
+        }
+
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-item.urgent {
+            border-left-color: var(--danger-color);
+        }
+
+        .task-item.overdue {
+            border-left-color: #dc2626;
+            background: rgba(220, 38, 38, 0.05);
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-actions .btn {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success { background: var(--success-color); }
+        .notification.warning { background: var(--warning-color); }
+        .notification.danger { background: var(--danger-color); }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark-mode .stat-card {
+            background: var(--dark-bg);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--light-surface);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .dark-mode .modal-content {
+            background: var(--dark-surface);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="notification" class="notification"></div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="auth-container">
+        <h2 style="text-align: center; margin-bottom: 30px;">Login to Todo Manager</h2>
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="loginUsername" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="text" id="loginPassword" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px;">
+            Don't have an account? <a href="#" onclick="showRegister()" style="color: var(--primary-color);">Register</a>
+        </p>
+        <div style="margin-top: 20px; padding: 15px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; font-size: 14px;">
+            <strong>Demo Credentials:</strong><br>
+            Admin: username=admin, password=admin123<br>
+            User: username=john_doe, password=password123
+        </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" class="auth-container hidden">
+        <h2 style="text-align: center; margin-bottom: 30px;">Register</h2>
+        <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="regUsername" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPassword" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px;">
+            Already have an account? <a href="#" onclick="showLogin()" style="color: var(--primary-color);">Login</a>
+        </p>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <div class="container">
+            <div class="header">
+                <div class="logo">📝 Todo Manager</div>
+                <div class="controls">
+                    <span id="userWelcome">Welcome, User!</span>
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark</button>
+                    <button class="btn btn-danger" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div id="statsSection" class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTasks">0</div>
+                    <div>Total Tasks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedTasks">0</div>
+                    <div>Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingTasks">0</div>
+                    <div>Pending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="urgentTasks">0</div>
+                    <div>Urgent</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="overdueTasks">0</div>
+                    <div>Overdue</div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="sidebar">
+                    <h3 style="margin-bottom: 20px;">Quick Actions</h3>
+                    <div id="adminControls" class="hidden">
+                        <button class="btn btn-primary" onclick="showTaskModal()" style="width: 100%; margin-bottom: 10px;">Add New Task</button>
+                        <button class="btn btn-warning" onclick="showUserManagement()" style="width: 100%; margin-bottom: 10px;">Manage Users</button>
+                        <button class="btn btn-success" onclick="showAllTasks()" style="width: 100%;">View All Tasks</button>
+                    </div>
+                    <div id="userControls" class="hidden">
+                        <p style="margin-bottom: 15px; color: #6b7280;">You can view and complete your assigned tasks.</p>
+                    </div>
+                </div>
+
+                <div class="main-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 id="contentTitle">My Tasks</h3>
+                        <select id="filterTasks" class="form-control" style="width: 200px;" onchange="filterTasks()">
+                            <option value="all">All Tasks</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div id="tasksContainer">
+                        <div style="text-align: center; padding: 40px; color: #6b7280;">
+                            <div class="loading"></div>
+                            <div style="margin-top: 10px;">Loading tasks...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Add New Task</h3>
+            <form onsubmit="handleTaskSubmit(event)" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Task Title</label>
+                    <input type="text" id="taskTitle" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="taskDescription" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group" id="assignUserGroup">
+                    <label>Assign to User</label>
+                    <select id="assignUser" class="form-control" required>
+                        <option value="">Select User</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Deadline</label>
+                    <input type="datetime-local" id="taskDeadline" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="taskPriority" class="form-control">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="taskSubmitBtn">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = 'http://localhost/todo_manager'; // Change this to your server path
+        
+        // Global variables
+        let currentUser = null;
+        let currentTheme = 'light';
+        let tasks = [];
+        let users = [];
+        let editingTaskId = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            checkSession();
+            startDeadlineChecker();
+        });
+
+        // API Helper Functions
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const options = {
+                method: method,
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/${endpoint}`, options);
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showNotification('Network error. Please try again.', 'danger');
+                return { success: false, message: 'Network error' };
+            }
+        }
+
+        // Authentication functions
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const result = await apiCall('auth.php?action=login', 'POST', { username, password });
+            
+            if (result.success) {
+                currentUser = result.user;
+                showMainApp();
+                await loadTasks();
+                await loadUsers();
+                showNotification('Login successful!', 'success');
+            } else {
+                showNotification(result.message || 'Login failed', 'danger');
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const userData = {
+                username: document.getElementById('regUsername').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value
+            };
+
+            const result = await apiCall('auth.php?action=register', 'POST', userData);
+            
+            if (result.success) {
+                showNotification('Registration successful! Please login.', 'success');
+                showLogin();
+            } else {
+                showNotification(result.message || 'Registration failed', 'danger');
+            }
+        }
+
+        async function logout() {
+            const result = await apiCall('auth.php?action=logout', 'POST');
+            
+            currentUser = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            showNotification(result.message || 'Logged out successfully!', 'success');
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('userWelcome').textContent = `Welcome, ${currentUser.username}!`;
+            
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminControls').classList.remove('hidden');
+                document.getElementById('userControls').classList.add('hidden');
+                document.getElementById('assignUserGroup').classList.remove('hidden');
+            } else {
+                document.getElementById('adminControls').classList.add('hidden');
+                document.getElementById('userControls').classList.remove('hidden');
+                document.getElementById('assignUserGroup').classList.add('hidden');
+            }
+        }
+
+        async function checkSession() {
+            const result = await apiCall('auth.php');
+            
+            if (result.success && result.authenticated) {
+                currentUser = result.user;
+                showMainApp();
+                await loadTasks();
+                await loadUsers();
+            }
+        }
+
+        // Theme functions
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            applyTheme();
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function applyTheme() {
+            if (currentTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.querySelector('.theme-toggle').innerHTML = '☀️ Light';
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.querySelector('.theme-toggle').innerHTML = '🌙 Dark';
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                applyTheme();
+            }
+        }
+
+        // Task functions
+        async function loadTasks() {
+            const filter = document.getElementById('filterTasks')?.value || 'all';
+            const result = await apiCall(`tasks.php?filter=${filter}`);
+            
+            if (result.success) {
+                tasks = result.tasks;
+                displayTasks(tasks);
+                await updateStats();
+            } else {
+                showNotification(result.message || 'Failed to load tasks', 'danger');
+            }
+        }
+
+        function displayTasks(tasksToShow) {
+            const container = document.getElementById('tasksContainer');
+            
+            if (tasksToShow.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #6b7280;">No tasks found.</div>';
+                return;
+            }
+
+            container.innerHTML = tasksToShow.map(task => {
+                const deadline = new Date(task.deadline);
+                const now = new Date();
+                const isOverdue = deadline < now && task.status === 'pending';
+                
+                return `
+                    <div class="task-item ${task.priority === 'high' ? 'urgent' : ''} ${task.status === 'completed' ? 'completed' : ''} ${isOverdue ? 'overdue' : ''}">
+                        <div class="task-header">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-actions">
+                                ${task.status === 'pending' && (currentUser.role === 'admin' || task.assigned_to == currentUser.id) ? `<button class="btn btn-success" onclick="markCompleted(${task.id})">✓ Complete</button>` : ''}
+                                ${currentUser.role === 'admin' ? `
+                                    <button class="btn btn-warning" onclick="editTask(${task.id})">Edit</button>
+                                    <button class="btn btn-danger" onclick="deleteTask(${task.id})">Delete</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="task-meta">
+                            <span>📅 ${deadline.toLocaleDateString()}</span>
+                            <span>⚡ ${task.priority.toUpperCase()}</span>
+                            <span>👤 ${task.assigned_username}</span>
+                            <span class="task-status ${task.status}">${task.status.toUpperCase()}</span>
+                            ${isOverdue ? '<span style="color: #dc2626;">⏰ OVERDUE</span>' : ''}
+                        </div>
+                        <div>${task.description || 'No description'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleTaskSubmit(event) {
+            event.preventDefault();
+            
+            const taskData = {
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                deadline: document.getElementById('taskDeadline').value,
+                priority: document.getElementById('taskPriority').value,
+                assigned_to: document.getElementById('assignUser').value
+            };
+
+            let result;
+            if (editingTaskId) {
+                result = await apiCall(`tasks.php?id=${editingTaskId}`, 'PUT', taskData);
+            } else {
+                result = await apiCall('tasks.php', 'POST', taskData);
+            }
+
+            if (result.success) {
+                showNotification(result.message, 'success');
+                closeTaskModal();
+                await loadTasks();
+                editingTaskId = null;
+            } else {
+                showNotification(result.message || 'Operation failed', 'danger');
+            }
+        }
+
+        async function editTask(taskId) {
+            const task = tasks.find(t => t.id == taskId);
+            if (!task) return;
+
+            editingTaskId = taskId;
+            document.getElementById('modalTitle').textContent = 'Edit Task';
+            document.getElementById('taskSubmitBtn').textContent = 'Update Task';
+            
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskDescription').value = task.description;
+            document.getElementById('taskDeadline').value = task.deadline.slice(0, 16);
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('assignUser').value = task.assigned_to;
+
+            document.getElementById('taskModal').classList.add('show');
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+
+            const result = await apiCall(`tasks.php?id=${taskId}`, 'DELETE');
+            
+            if (result.success) {
+                showNotification(result.message, 'success');
+                await loadTasks();
+            } else {
+                showNotification(result.message || 'Delete failed', 'danger');
+            }
+        }
+
+        async function markCompleted(taskId) {
+            const result = await apiCall(`tasks.php?id=${taskId}`, 'PUT', { status: 'completed' });
+            
+            if (result.success) {
+                showNotification('Task marked as completed!', 'success');
+                await loadTasks();
+            } else {
+                showNotification(result.message || 'Failed to update task', 'danger');
+            }
+        }
+
+        function showTaskModal() {
+            if (currentUser.role !== 'admin') {
+                showNotification('Only admins can create tasks', 'warning');
+                return;
+            }
+
+            editingTaskId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Task';
+            document.getElementById('taskSubmitBtn').textContent = 'Add Task';
+            document.getElementById('taskModal').querySelector('form').reset();
+            
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('taskDeadline').value = tomorrow.toISOString().slice(0, 16);
+            
+            document.getElementById('taskModal').classList.add('show');
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.remove('show');
+        }
+
+        async function filterTasks() {
+            await loadTasks();
+        }
+
+        // User management functions
+        async function loadUsers() {
+            if (currentUser.role !== 'admin') return;
+
+            const result = await apiCall('users.php');
+            
+            if (result.success) {
+                users = result.users;
+                const select = document.getElementById('assignUser');
+                select.innerHTML = '<option value="">Select User</option>' + 
+                    users.map(user => `<option value="${user.id}">${user.username}</option>`).join('');
+            }
+        }
+
+        // Statistics
+        async function updateStats() {
+            const result = await apiCall('stats.php');
+            
+            if (result.success) {
+                const stats = result.stats;
+                document.getElementById('totalTasks').textContent = stats.total;
+                document.getElementById('completedTasks').textContent = stats.completed;
+                document.getElementById('pendingTasks').textContent = stats.pending;
+                document.getElementById('urgentTasks').textContent = stats.urgent;
+                document.getElementById('overdueTasks').textContent = stats.overdue || 0;
+            }
+        }
+
+        // Deadline reminders
+        async function startDeadlineChecker() {
+            checkDeadlines(); // Check immediately
+            setInterval(checkDeadlines, 60000); // Check every minute
+        }
+
+        async function checkDeadlines() {
+            if (!currentUser) return;
+
+            const result = await apiCall('reminders.php');
+            
+            if (result.success && result.reminders.length > 0) {
+                result.reminders.forEach(reminder => {
+                    showNotification(reminder.message, reminder.type);
+                });
+            }
+        }
+
+        // Utility functions
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+
+        function showUserManagement() {
+            showNotification('User management would open here - check users.php API', 'success');
+        }
+
+        function showAllTasks() {
+            document.getElementById('contentTitle').textContent = 'All Tasks (Admin View)';
+            document.getElementById('filterTasks').value = 'all';
+            loadTasks();
+        }
+
+        // Event listeners
+        window.onclick = function(event) {
+            const modal = document.getElementById('taskModal');
+            if (event.target === modal) {
+                closeTaskModal();
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+    // Only handle shortcuts when not typing in input fields
+    if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
+        return;
+    }
+
+    if (event.ctrlKey || event.metaKey) {
+        switch(event.key) {
+            case 'n':
+            case 'N':
+                event.preventDefault(); // This prevents the browser's default "new tab" behavior
+                event.stopPropagation(); // Prevents event bubbling
+                if (currentUser && currentUser.role === 'admin') {
+                    showTaskModal();
+                } else if (currentUser) {
+                    showNotification('Only admins can create tasks', 'warning');
+                } else {
+                    showNotification('Please login first', 'warning');
+                }
+                break;
+            case 'd':
+            case 'D':
+                event.preventDefault();
+                event.stopPropagation();
+                if (currentUser) {
+                    toggleTheme();
+                }
+                break;
+        }
+    }
+    
+    // Handle Escape key
+    if (event.key === 'Escape') {
+        closeTaskModal();
+    }
+});
+
+// Additional improvement: Add visual feedback for shortcuts
+function showShortcutTooltip() {
+    if (currentUser && currentUser.role === 'admin') {
+        const addButton = document.querySelector('.btn-primary[onclick="showTaskModal()"]');
+        if (addButton) {
+            addButton.title = 'Add New Task (Ctrl+N)';
+        }
+    }
+    
+    const themeButton = document.querySelector('.theme-toggle');
+    if (themeButton) {
+        themeButton.title = 'Toggle Theme (Ctrl+D)';
+    }
+}
+
+</script>
+</body>
+</html>
